@@ -2,9 +2,9 @@
 
 Pages web personnalisées pour Domoticz, développées progressivement et versionnées avec Git.
 
-## Tableau de bord — version courante v115
+## Tableau de bord — version courante v116
 
-Le tableau de bord est actuellement en version **v115**. Les fichiers actifs sont `dashboard/maison-v115.html` (lanceur) et `dashboard/maison-dashboard-v115.html` (page autonome). Les anciennes versions, dont le couple historique `maison.html` / `maison-dashboard-v110.html`, sont conservées dans le dépôt.
+Le tableau de bord est actuellement en version **v116**. Les fichiers actifs sont `dashboard/maison-v116.html` (lanceur) et `dashboard/maison-dashboard-v116.html` (page autonome). Les anciennes versions, dont le couple historique `maison.html` / `maison-dashboard-v110.html`, sont conservées dans le dépôt.
 
 Fonctions du tableau de bord :
 
@@ -50,7 +50,13 @@ Valeurs reconnues en colonne C :
 - `VirtualSensorSlot` : bouton d'action dans la boîte « Actions Domoticz » ;
 - `caméra` : carte vidéo ; la colonne A contient le nom du flux défini dans go2rtc (caractères autorisés : lettres, chiffres, point, tiret et soulignement).
 
-La colonne E contient directement le nom officiel d'une icône de la bibliothèque **Lucide**, en minuscules et au format `kebab-case` (sans préfixe ni emoji). Exemples : `thermometer`, `droplets`, `lightbulb`, `door-open`, `car-front`, `footprints`, `lock`, `bell-ring`, `zap`, `camera`, `plug` ou `house`. La colonne peut rester vide : une icône est alors choisie automatiquement selon la catégorie de l'équipement. Si le nom indiqué n'existe pas dans la version Lucide chargée, une icône générique (`house`) est utilisée. La même convention s'applique aux cartes classiques, `switchV` et `switchT`.
+La colonne E peut contenir soit un nom d'icône de la bibliothèque **Lucide**, soit le nom d'un fichier SVG personnalisé :
+
+- Sans guillemets doubles, le texte est interprété comme un nom Lucide officiel au format `kebab-case` (par exemple `thermometer`, `droplets`, `lightbulb`, `door-open`, `car-front`, `footprints`, `lock`, `bell-ring`, `zap`, `camera`, `plug` ou `house`). Un nom Lucide inconnu utilise l'icône générique `house`.
+- Entre guillemets doubles, le texte désigne un fichier SVG de `assets/icons/`, sans écrire l'extension `.svg`. Par exemple `"pompe-lucide"` charge `assets/icons/pompe-lucide.svg`, et `"sprinkler-lucide"` charge `assets/icons/sprinkler-lucide.svg`.
+- Si la cellule est vide, ou si le fichier SVG demandé n'existe pas ou est invalide, l'icône automatique correspondant à la catégorie de l'équipement est utilisée.
+
+Les SVG personnalisés sont intégrés directement dans le document pour que leur `currentColor` hérite de la couleur du thème actif. Cette convention s'applique aux cartes classiques, `temp`, `counter`, `switchV`, `switchT` et aux cartes caméra.
 
 ### Icônes SVG personnalisées du projet
 
@@ -86,8 +92,8 @@ Les deux classeurs doivent être placés à côté du HTML dans `/home/pi/domoti
 ## Installation
 
 1. Sauvegarder le répertoire `www/templates` de Domoticz.
-2. Copier ensemble `dashboard/maison-v115.html` et `dashboard/maison-dashboard-v115.html` vers `www/templates`, puis copier le contenu de `dashboard/assets/icons/` dans `www/templates/assets/icons/` en conservant cette arborescence.
-3. Dans le menu **Custom** de Domoticz, renseigner l'URL du lanceur `maison-v115.html`.
+2. Copier ensemble `dashboard/maison-v116.html` et `dashboard/maison-dashboard-v116.html` vers `www/templates`, puis copier le contenu de `dashboard/assets/icons/` dans `www/templates/assets/icons/` en conservant cette arborescence.
+3. Dans le menu **Custom** de Domoticz, renseigner l'URL du lanceur `maison-v116.html`.
 4. Recharger l'interface Domoticz puis ouvrir l'entrée **Custom** correspondante.
 
 La page d'entrée tente d'ouvrir le tableau de bord dans un nouvel onglet. Si le navigateur bloque l'ouverture automatique, cliquer sur **Ouvrir le tableau de bord**.
@@ -123,7 +129,7 @@ Le HTML, le CSS et le JavaScript sont indentés et séparés en blocs lisibles. 
 
 ### Règle de versionnement des deux fichiers HTML du tableau de bord
 
-À chaque évolution fonctionnelle du tableau de bord, créer une nouvelle paire de fichiers portant exactement le même indice (la paire active est actuellement v115) :
+À chaque évolution fonctionnelle du tableau de bord, créer une nouvelle paire de fichiers portant exactement le même indice (la paire active est actuellement v116) :
 
 - `dashboard/maison-vN.html` : lanceur à renseigner dans le menu **Custom** de Domoticz ;
 - `dashboard/maison-dashboard-vN.html` : page autonome ouverte par le lanceur.
