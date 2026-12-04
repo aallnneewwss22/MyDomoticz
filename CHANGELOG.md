@@ -1,5 +1,13 @@
 ## [Non publié]
 
+### Ajouté — Icônes SVG personnalisées
+
+- Ajout des icônes `pompe-lucide.svg` et `sprinkler-lucide.svg` dans `dashboard/assets/icons/`.
+- Inclusion du répertoire `assets/icons/` dans le ZIP de déploiement, avec consigne de le copier à côté de la paire HTML dans `www/templates`.
+- Création de la paire `maison-v115.html` / `maison-dashboard-v115.html`.
+
+## [Non publié]
+
 ### Amélioré — Boutons avec relief adapté au thème
 
 - Ajout d'un relief discret aux boutons : liseré lumineux, ombre portée et bord inférieur renforcé.
