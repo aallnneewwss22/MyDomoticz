@@ -29,8 +29,8 @@ class RecoveryDashboardTests(unittest.TestCase):
 
     def test_recovery_token_is_not_persisted_and_launcher_targets_latest_dashboard(self):
         html = DASHBOARD.read_text(encoding="utf-8")
-        self.assertNotIn("localStorage.setItem(\\"recoverySessionToken\\"", html)
-        self.assertNotIn("localStorage.setItem(\\"recovery-key", html)
+        self.assertNotIn('localStorage.setItem("recoverySessionToken"', html)
+        self.assertNotIn('localStorage.setItem("recovery-key', html)
         launcher = LAUNCHER.read_text(encoding="utf-8")
         self.assertIn(
             f'href="/templates/maison-dashboard-v{DASHBOARD_VERSION}.html"',
