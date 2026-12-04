@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+## [1.0.0] - 2026-12-04
+
 ### Préparation du versionnement officiel
 
 - Adoption d'un versionnement global SemVer, initialisé à 1.0.0 et indépendant des indices techniques des fichiers HTML.
