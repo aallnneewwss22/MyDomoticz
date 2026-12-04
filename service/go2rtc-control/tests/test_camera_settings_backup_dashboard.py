@@ -2,8 +2,14 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).parents[3]
-DASHBOARD = ROOT / "dashboard" / "maison-dashboard-v106.html"
-LAUNCHER = ROOT / "dashboard" / "maison.html"
+DASHBOARD_DIR = ROOT / "dashboard"
+DASHBOARD_FILES = sorted(
+    DASHBOARD_DIR.glob("maison-dashboard-v*.html"),
+    key=lambda path: int(path.stem.rsplit("-v", 1)[1]),
+)
+DASHBOARD = DASHBOARD_FILES[-1]
+DASHBOARD_VERSION = DASHBOARD.stem.rsplit("-v", 1)[1]
+LAUNCHER = DASHBOARD_DIR / f"maison-v{DASHBOARD_VERSION}.html"
 
 
 class CameraSettingsBackupDashboardTests(unittest.TestCase):
@@ -26,13 +32,15 @@ class CameraSettingsBackupDashboardTests(unittest.TestCase):
         start = html.index("async function cameraSettingsBackupRequest")
         end = html.index("function selectedCameraBackupName", start)
         helper = html[start:end]
-        self.assertIn("Authorization: \"Bearer \" + token", helper)
+        self.assertIn("Authorization: \\"Bearer \\" + token", helper)
         self.assertNotIn("recoverySessionToken", helper)
 
-    def test_launcher_targets_v106(self):
+    def test_versioned_launcher_targets_latest_dashboard(self):
         launcher = LAUNCHER.read_text(encoding="utf-8")
-        self.assertIn("maison-dashboard-v106.html", launcher)
-        self.assertNotIn("maison-dashboard-v105.html", launcher)
+        self.assertIn(
+            f'href="/templates/maison-dashboard-v{DASHBOARD_VERSION}.html"',
+            launcher,
+        )
 
 
 if __name__ == "__main__":
