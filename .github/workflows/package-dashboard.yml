@@ -45,21 +45,66 @@ jobs:
           cp "dashboard/${launcher_file}" "package/${launcher_file}"
           cp "dashboard/${dashboard_file}" "package/${dashboard_file}"
 
+          if [[ ! -d dashboard/assets/icons ]]; then
+            echo "The dashboard SVG icon directory dashboard/assets/icons is missing." >&2
+            exit 1
+          fi
+          mkdir -p package/assets/icons
+          cp -a dashboard/assets/icons/. package/assets/icons/
+
           cat > package/LISEZ-MOI.txt <<EOF
           Déploiement du tableau de bord MyDomoticz
           
-          Copiez ${launcher_file} et ${dashboard_file} dans :
+          Copiez ${launcher_file}, ${dashboard_file} et le dossier assets/ dans :
           /home/pi/domoticz/www/templates
           
-          Les deux fichiers doivent être copiés ensemble. Le lanceur ${launcher_file}
-          ouvre ${dashboard_file}. Vous pouvez conserver les anciennes versions.
+          Les deux fichiers HTML doivent être copiés ensemble. Le lanceur ${launcher_file}
+          ouvre ${dashboard_file}. Le dossier assets/icons contient les icônes SVG :
+          conservez impérativement cette arborescence à côté des fichiers HTML.
+          Vous pouvez conserver les anciennes versions.
           
-          Ce ZIP contient les fichiers HTML du tableau de bord uniquement.
+          Ce ZIP contient les deux fichiers HTML et les icônes SVG du tableau de bord.
           Les classeurs IDX2.xlsx et IDX1.xlsx ne sont pas inclus ; conservez-les dans
           le répertoire templates s'il est utilisé par votre installation.
           EOF
 
           (cd package && zip -r ../maison-dashboard-raspberry-pi.zip .)
+
+      - name: Validate SVG icon assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          icon_dir = Path("dashboard/assets/icons")
+          expected = {"pompe-lucide.svg", "sprinkler-lucide.svg"}
+          actual = {path.name for path in icon_dir.glob("*.svg")}
+          missing = expected - actual
+          if missing:
+              raise SystemExit(f"Missing required SVG icons: {sorted(missing)}")
+
+          namespace = "{http://www.w3.org/2000/svg}svg"
+          for name in sorted(expected):
+              path = icon_dir / name
+              root = ET.parse(path).getroot()
+              if root.tag != namespace:
+                  raise SystemExit(f"{path}: root element is not SVG")
+              if root.attrib.get("viewBox") != "0 0 24 24":
+                  raise SystemExit(f"{path}: expected viewBox 0 0 24 24")
+              if root.attrib.get("width") != "24" or root.attrib.get("height") != "24":
+                  raise SystemExit(f"{path}: expected width=24 and height=24")
+              if root.attrib.get("fill") != "none" or root.attrib.get("stroke") != "currentColor":
+                  raise SystemExit(f"{path}: expected fill=none and stroke=currentColor")
+              for element in root.iter():
+                  if element.tag.rsplit("}", 1)[-1] in {"script", "foreignObject"}:
+                      raise SystemExit(f"{path}: active or foreign content is not allowed")
+                  for key, value in element.attrib.items():
+                      if key.rsplit("}", 1)[-1] == "href" and not value.startswith("#"):
+                          raise SystemExit(f"{path}: external resource reference is not allowed")
+          print("SVG icon assets are valid.")
+          PY
 
       - name: Validate dashboard JavaScript
         shell: bash

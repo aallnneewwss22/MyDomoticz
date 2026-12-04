@@ -2,9 +2,9 @@
 
 Pages web personnalisées pour Domoticz, développées progressivement et versionnées avec Git.
 
-## Tableau de bord — version courante v114
+## Tableau de bord — version courante v115
 
-Le tableau de bord est actuellement en version **v114**. Les fichiers actifs sont `dashboard/maison-v114.html` (lanceur) et `dashboard/maison-dashboard-v114.html` (page autonome). Les anciennes versions, dont le couple historique `maison.html` / `maison-dashboard-v110.html`, sont conservées dans le dépôt.
+Le tableau de bord est actuellement en version **v115**. Les fichiers actifs sont `dashboard/maison-v115.html` (lanceur) et `dashboard/maison-dashboard-v115.html` (page autonome). Les anciennes versions, dont le couple historique `maison.html` / `maison-dashboard-v110.html`, sont conservées dans le dépôt.
 
 Fonctions du tableau de bord :
 
@@ -52,6 +52,16 @@ Valeurs reconnues en colonne C :
 
 La colonne E contient directement le nom officiel d'une icône de la bibliothèque **Lucide**, en minuscules et au format `kebab-case` (sans préfixe ni emoji). Exemples : `thermometer`, `droplets`, `lightbulb`, `door-open`, `car-front`, `footprints`, `lock`, `bell-ring`, `zap`, `camera`, `plug` ou `house`. La colonne peut rester vide : une icône est alors choisie automatiquement selon la catégorie de l'équipement. Si le nom indiqué n'existe pas dans la version Lucide chargée, une icône générique (`house`) est utilisée. La même convention s'applique aux cartes classiques, `switchV` et `switchT`.
 
+### Icônes SVG personnalisées du projet
+
+Les icônes propres à MyDomoticz sont conservées dans `dashboard/assets/icons/` et distribuées dans le ZIP sous `assets/icons/` :
+
+- `assets/icons/pompe-lucide.svg` ;
+- `assets/icons/sprinkler-lucide.svg`.
+
+Elles sont vectorielles, monochromes, définies sur une grille 24 × 24 et utilisent `currentColor`. Les chemins sont relatifs à la page autonome, placée à la racine de `www/templates`. Le mode d'intégration doit tenir compte du fait qu'un SVG chargé avec une balise `<img>` ne reçoit pas automatiquement la couleur `currentColor` du document.
+
+
 
 ### Pilotage PTZ ONVIF
 
@@ -76,8 +86,8 @@ Les deux classeurs doivent être placés à côté du HTML dans `/home/pi/domoti
 ## Installation
 
 1. Sauvegarder le répertoire `www/templates` de Domoticz.
-2. Copier ensemble `dashboard/maison-v114.html` et `dashboard/maison-dashboard-v114.html` vers `www/templates`.
-3. Dans le menu **Custom** de Domoticz, renseigner l'URL du lanceur `maison-v114.html`.
+2. Copier ensemble `dashboard/maison-v115.html` et `dashboard/maison-dashboard-v115.html` vers `www/templates`, puis copier le contenu de `dashboard/assets/icons/` dans `www/templates/assets/icons/` en conservant cette arborescence.
+3. Dans le menu **Custom** de Domoticz, renseigner l'URL du lanceur `maison-v115.html`.
 4. Recharger l'interface Domoticz puis ouvrir l'entrée **Custom** correspondante.
 
 La page d'entrée tente d'ouvrir le tableau de bord dans un nouvel onglet. Si le navigateur bloque l'ouverture automatique, cliquer sur **Ouvrir le tableau de bord**.
@@ -90,9 +100,10 @@ Lorsqu'une Pull Request modifie le tableau de bord, GitHub Actions construit l'a
 
 - `maison-vN.html` ;
 - `maison-dashboard-vN.html` ;
+- `assets/icons/`, qui contient les icônes SVG du projet ;
 - `LISEZ-MOI.txt`, qui rappelle le chemin de destination et les fichiers à copier.
 
-Pour le récupérer, ouvrir la Pull Request, suivre son exécution dans **Checks** ou **Actions**, puis télécharger l'artefact `maison-dashboard-raspberry-pi` depuis le détail de l'exécution réussie. Décompresser le ZIP et copier les deux fichiers HTML versionnés dans `/home/pi/domoticz/www/templates` sur le Raspberry Pi. Après chaque évolution, mettre à jour l'URL de l'entrée **Custom** Domoticz pour qu'elle pointe vers le nouveau lanceur `maison-vN.html`. Les classeurs `IDX2.xlsx` et `IDX1.xlsx` ne sont pas inclus : ils restent à gérer séparément et doivent être conservés dans le répertoire `templates`.
+Pour le récupérer, ouvrir la Pull Request, suivre son exécution dans **Checks** ou **Actions**, puis télécharger l'artefact `maison-dashboard-raspberry-pi` depuis le détail de l'exécution réussie. Décompresser le ZIP et copier les deux fichiers HTML versionnés ainsi que le dossier `assets/icons/` dans `/home/pi/domoticz/www/templates` sur le Raspberry Pi, en conservant le sous-répertoire `assets/icons`. Après chaque évolution, mettre à jour l'URL de l'entrée **Custom** Domoticz pour qu'elle pointe vers le nouveau lanceur `maison-vN.html`. Les classeurs `IDX2.xlsx` et `IDX1.xlsx` ne sont pas inclus : ils restent à gérer séparément et doivent être conservés dans le répertoire `templates`.
 
 L'artefact est temporaire (conservation de 14 jours) et correspond au contenu de la branche de la Pull Request au moment de l'exécution ; attendre la réussite du workflow après les dernières modifications avant de télécharger le ZIP.
 
@@ -112,7 +123,7 @@ Le HTML, le CSS et le JavaScript sont indentés et séparés en blocs lisibles. 
 
 ### Règle de versionnement des deux fichiers HTML du tableau de bord
 
-À chaque évolution fonctionnelle du tableau de bord, créer une nouvelle paire de fichiers portant exactement le même indice (la paire active est actuellement v114) :
+À chaque évolution fonctionnelle du tableau de bord, créer une nouvelle paire de fichiers portant exactement le même indice (la paire active est actuellement v115) :
 
 - `dashboard/maison-vN.html` : lanceur à renseigner dans le menu **Custom** de Domoticz ;
 - `dashboard/maison-dashboard-vN.html` : page autonome ouverte par le lanceur.
