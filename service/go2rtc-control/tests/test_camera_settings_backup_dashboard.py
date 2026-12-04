@@ -32,7 +32,7 @@ class CameraSettingsBackupDashboardTests(unittest.TestCase):
         start = html.index("async function cameraSettingsBackupRequest")
         end = html.index("function selectedCameraBackupName", start)
         helper = html[start:end]
-        self.assertIn("Authorization: \\"Bearer \\" + token", helper)
+        self.assertIn('Authorization: "Bearer " + token', helper)
         self.assertNotIn("recoverySessionToken", helper)
 
     def test_versioned_launcher_targets_latest_dashboard(self):
