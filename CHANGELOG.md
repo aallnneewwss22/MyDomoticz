@@ -12,7 +12,7 @@
 
 Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de la numérotation officielle. Les anciennes mentions « Non publié » et la version historique datée d'octobre 2026 ne constituent pas des versions SemVer officielles.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Amélioré — Icônes personnalisées depuis la colonne E des classeurs IDX
 
 - La colonne E accepte désormais les noms Lucide sans guillemets et les noms de fichiers SVG personnalisés entre guillemets doubles, sans extension.
@@ -21,14 +21,14 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - La convention est appliquée aux cartes d'équipements, aux interrupteurs binaires et aux cartes caméra.
 - Création de la paire `maison-v116.html` / `maison-dashboard-v116.html`.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Ajouté — Icônes SVG personnalisées
 
 - Ajout des icônes `pompe-lucide.svg` et `sprinkler-lucide.svg` dans `dashboard/assets/icons/`.
 - Inclusion du répertoire `assets/icons/` dans le ZIP de déploiement, avec consigne de le copier à côté de la paire HTML dans `www/templates`.
 - Création de la paire `maison-v115.html` / `maison-dashboard-v115.html`.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Amélioré — Boutons avec relief adapté au thème
 
 - Ajout d'un relief discret aux boutons : liseré lumineux, ombre portée et bord inférieur renforcé.
@@ -38,7 +38,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Les interrupteurs spécialisés conservent leur présentation dédiée.
 - Création de la paire `maison-v114.html` / `maison-dashboard-v114.html`.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé — Actualisation des graphiques ouverts lors du rafraîchissement
 
 - Invalidation du cache des historiques après chaque récupération réussie des équipements : les mini graphes déjà ouverts sont rechargés avec les nouvelles mesures.
@@ -47,7 +47,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Les réponses d'historiques devenues obsolètes après un rafraîchissement sont ignorées ; un échec de récupération des équipements ne déclenche pas d'actualisation des graphiques.
 - Création de la paire `maison-v113.html` / `maison-dashboard-v113.html`.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Ajouté — Choix des noms longs ou courts des cartes
 
 - Ajout d'un sélecteur radio dans les paramètres : **Long Name** (colonne B, valeur par défaut) ou **Short Names** (colonne G).
@@ -56,7 +56,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Si la cellule du nom sélectionné est vide, l'autre colonne de nom est utilisée en repli.
 - Création de la paire `maison-v112.html` / `maison-dashboard-v112.html`.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé — Couleurs des échelles des graphiques agrandis
 
 - Les axes verticaux, leurs graduations et leurs libellés reprennent la couleur de la courbe associée : rouge pour la température/compteur et bleu pour l'humidité.
@@ -115,7 +115,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 
 - Ajout de la commande locale `sudo go2rtc-control-recovery-key` pour initialiser la première clé sans jeton caméra ; option `--rotate` avec confirmation explicite et option `--test` pour l'environnement isolé.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Correctif — Déclenchement de l’alerte de suppression
 
 - Transmettre le statut HTTP et les données d'erreur depuis la requête de gestion des profils caméra afin que le refus HTTP 409 ouvre bien la fenêtre modale.
@@ -142,7 +142,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Les environnements production et test disposent de bibliothèques strictement séparées.
 - Création de `maison-dashboard-v101.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Ajouté — Sauvegarde et restauration des paramètres
 
 - Ajout des boutons Import et Export dans la boîte « Les paramètres de l'application ».
@@ -152,7 +152,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Les fichiers sont écrits atomiquement avec des permissions 0600 et le répertoire avec des permissions 0700 ; production et test disposent de répertoires séparés.
 - Création de `maison-dashboard-v100.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Amélioré — Simplification des paramètres de connexion caméra
 
 - Suppression de l'ancien champ d'adresse directe go2rtc, qui n'était plus utilisé depuis l'introduction de la passerelle média authentifiée.
@@ -161,7 +161,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Précision du rôle et du stockage local du jeton d'authentification.
 - Création de `maison-dashboard-v99.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé — Réautorisation du lecteur lors de l'ouverture et de la fermeture du panneau PTZ
 
 - Avant chaque déplacement de l'iframe entre la carte caméra et le panneau PTZ, l'ancienne navigation média est arrêtée ; un nouveau ticket à usage unique est demandé après le déplacement.
@@ -171,7 +171,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Le garde-fou de disponibilité PTZ introduit en v97 est conservé.
 - Création de `maison-dashboard-v98.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé — Disponibilité du lecteur dans le panneau PTZ
 
 - Le bouton « Pilotage PTZ » reste désactivé pendant toute la préparation du lecteur vidéo, notamment pendant l'acquisition d'une session de transcodage et la génération de son URL média.
@@ -180,14 +180,14 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - Les commandes ONVIF et le mécanisme de lecture vidéo unique partagé entre la carte et le panneau PTZ restent inchangés.
 - Création de `maison-dashboard-v97.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé — Cloisonnement HLS par caméra
 
 - Les URL HLS globales `/api/hls/{source}/...` sont désormais liées à une session valide de la caméra correspondant à la source demandée (flux natif ou transcodé).
 - Une session d'une caméra ne peut plus servir de passe-droit pour lire les ressources HLS d'une autre caméra ; les requêtes sans session restent refusées.
 - Ajout de tests HTTP couvrant les accès HLS natif et transcodé autorisés, l'accès croisé refusé et l'absence de session.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé — Démarrage du relais de transcodage
 
 - Limite l'analyse initiale du flux MPEG-TS reçu en UDP par le relais FFmpeg (-probesize 32768, -analyzeduration 1000000) afin qu'il identifie rapidement le flux H.264 et puisse publier son producteur RTSP.
@@ -211,7 +211,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 - L'accès depuis Internet n'est pas activé par cette PR. Une étape ultérieure devra configurer HTTPS, les origines autorisées, les candidats ICE annoncés par go2rtc et les redirections TCP/UDP du transport WebRTC.
 - La validation sur Raspberry Pi et le test réel de lecture caméra restent à effectuer après déploiement.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Architecture — Séparation des environnements go2rtc
 
 - Ajout d'une instance go2rtc de production dédiée (`go2rtc.service`) avec son propre binaire et son YAML sous `/etc/go2rtc`.
@@ -230,7 +230,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 ### Modifié
 - Création de `maison-dashboard-v95.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé
 - Le profil vidéo préféré est désormais récupéré dès la création de chaque carte caméra, sans attendre le démarrage du lecteur.
 - Si l'API des profils est indisponible, la carte affiche « Profil vidéo : indisponible » au lieu de rester indéfiniment sur « chargement… ».
@@ -239,7 +239,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 ### Modifié
 - Création de `maison-dashboard-v94.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Amélioré
 - En cas d'échec du démarrage du lecteur caméra, affichage d'un bandeau rouge fixe avec le message technique et un bouton « Réessayer ».
 - Le bouton déclenche une seule tentative manuelle ; aucune relance automatique ni animation clignotante.
@@ -247,7 +247,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 ### Modifié
 - Création de `maison-dashboard-v93.html` et mise à jour du lanceur.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Corrigé
 - Après un échec de démarrage du transcodeur, la carte caméra conserve l'alerte et ne relance plus automatiquement la lecture à chaque actualisation. Une nouvelle tentative nécessite une action manuelle.
 
@@ -352,7 +352,7 @@ Les entrées ci-dessous retracent les évolutions du dépôt avant l'adoption de
 
 Ce fichier retrace les évolutions notables de MyDomoticz, de la plus récente à la plus ancienne. Il décrit les changements du projet, sans détailler les opérations Git ou les statuts des Pull Requests.
 
-### Historique technique antérieur au versionnement officiel
+
 ### Ajouté
 - Nouveau type de ligne « caméra » dans les classeurs IDX : la colonne A contient le nom du flux go2rtc, la colonne B son libellé et la colonne C le marqueur « caméra ».
 - Cartes vidéo intégrées utilisant le lecteur universel go2rtc (stream.html) avec sélection automatique WebRTC/MSE/HLS.
