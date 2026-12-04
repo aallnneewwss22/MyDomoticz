@@ -81,8 +81,9 @@ jobs:
           icon_dir = Path("dashboard/assets/icons")
           expected = {"pompe-lucide.svg", "sprinkler-lucide.svg"}
           actual = {path.name for path in icon_dir.glob("*.svg")}
-          if actual != expected:
-              raise SystemExit(f"Expected SVG icons {sorted(expected)}, found {sorted(actual)}")
+          missing = expected - actual
+          if missing:
+              raise SystemExit(f"Missing required SVG icons: {sorted(missing)}")
 
           namespace = "{http://www.w3.org/2000/svg}svg"
           for name in sorted(expected):
@@ -92,6 +93,8 @@ jobs:
                   raise SystemExit(f"{path}: root element is not SVG")
               if root.attrib.get("viewBox") != "0 0 24 24":
                   raise SystemExit(f"{path}: expected viewBox 0 0 24 24")
+              if root.attrib.get("width") != "24" or root.attrib.get("height") != "24":
+                  raise SystemExit(f"{path}: expected width=24 and height=24")
               if root.attrib.get("fill") != "none" or root.attrib.get("stroke") != "currentColor":
                   raise SystemExit(f"{path}: expected fill=none and stroke=currentColor")
               for element in root.iter():
