@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="24" height="24"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.7"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     role="img"
+     aria-label="Pompe">
+  <path d="M2.5 9.5h2v5h-2z"/>
+  <path d="M4.5 10.5H7v3H4.5"/>
+  <path d="M7 6.5h4v11H7z"/>
+  <path d="M8 6.5V4.5h2V6.5"/>
+  <path d="M7.5 4.5h3"/>
+  <path d="M11 9h2l1.5-2h5a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-5L13 15h-2"/>
+  <path d="M15 7v10"/>
+  <path d="M16.5 9h3M16.5 11h3M16.5 13h3M16.5 15h3"/>
+</svg>
