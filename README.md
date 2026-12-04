@@ -111,7 +111,9 @@ Lorsqu'une Pull Request modifie le tableau de bord, GitHub Actions construit l'a
 
 Pour le récupérer, ouvrir la Pull Request, suivre son exécution dans **Checks** ou **Actions**, puis télécharger l'artefact `maison-dashboard-raspberry-pi` depuis le détail de l'exécution réussie. Décompresser le ZIP et copier les deux fichiers HTML versionnés ainsi que le dossier `assets/icons/` dans `/home/pi/domoticz/www/templates` sur le Raspberry Pi, en conservant le sous-répertoire `assets/icons`. Après chaque évolution, mettre à jour l'URL de l'entrée **Custom** Domoticz pour qu'elle pointe vers le nouveau lanceur `maison-vN.html`. Les classeurs `IDX2.xlsx` et `IDX1.xlsx` ne sont pas inclus : ils restent à gérer séparément et doivent être conservés dans le répertoire `templates`.
 
-L'artefact est temporaire (conservation de 14 jours) et correspond au contenu de la branche de la Pull Request au moment de l'exécution ; attendre la réussite du workflow après les dernières modifications avant de télécharger le ZIP.
+L'artefact de Pull Request est temporaire (conservation de 14 jours) et correspond au contenu de la branche au moment de l'exécution ; attendre la réussite du workflow après les dernières modifications avant de télécharger le ZIP.
+
+Lorsqu'un tag officiel `vX.Y.Z` est poussé, le même workflow vérifie sa correspondance avec le fichier `VERSION`, construit le ZIP et le joint à la GitHub Release correspondante. Le ZIP contient également le fichier `VERSION`.
 
 Les anciennes versions numérotées peuvent être conservées sur le Raspberry Pi pour faciliter un retour arrière. Seul le fichier indiqué par le lanceur est ouvert automatiquement.
 
@@ -120,6 +122,8 @@ Les anciennes versions numérotées peuvent être conservées sur le Raspberry P
 Le HTML, le CSS et le JavaScript sont indentés et séparés en blocs lisibles. Le lanceur et le tableau de bord ont des responsabilités distinctes, ce qui permet de modifier l'un sans mélanger sa logique avec l'autre.
 
 ## Développement et gestion de versions
+
+La version officielle globale du projet est indépendante de l'indice technique du tableau de bord. Le fichier racine `VERSION` prépare la première publication officielle en **1.0.0** ; les fichiers HTML restent actuellement en v116 pour la gestion du cache navigateur. Voir les documents [versionnement et publications](docs/versioning.md) et [convention des commits et Pull Requests](docs/conventional-commits.md).
 
 - `main` contient les versions validées.
 - Une branche `feature/...` ou `fix/...` est utilisée pour chaque évolution.
@@ -159,4 +163,6 @@ La page est en lecture seule. Ne pas exposer l'API Domoticz directement sur Inte
 
 - [Accès distant à Domoticz avec WireGuard et Freebox](docs/acces-distant-wireguard.md)
 - [Journal des modifications](CHANGELOG.md)
+- [Versionnement et publications](docs/versioning.md)
+- [Convention des commits et Pull Requests (Conventional Commits)](docs/conventional-commits.md)
 - [Repères sur la base SQLite Domoticz](docs/database-domoticz.md)
