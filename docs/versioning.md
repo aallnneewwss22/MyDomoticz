@@ -24,26 +24,29 @@ Les suffixes `v116`, `v117`, etc. des fichiers `maison-vN.html` et `maison-dashb
 
 ## CHANGELOG
 
-Le fichier `CHANGELOG.md` conserve une section `[Non publié]` pour les changements destinés à la prochaine version officielle.
+Le fichier `CHANGELOG.md` conserve une section `[Non publié]` en tête pour les changements destinés à la prochaine version officielle.
 
-Lorsqu'une publication est préparée :
+La préparation du changelog est automatisée par le workflow GitHub Actions **Prepare release changelog**, déclenché manuellement depuis l'onglet Actions :
 
-1. déplacer les changements concernés de `[Non publié]` vers une section numérotée, par exemple `[1.0.0] - AAAA-MM-JJ` ;
-2. ajouter une nouvelle section vide `[Non publié]` en tête ;
-3. mettre à jour `VERSION` avec le numéro de la prochaine publication ;
-4. vérifier que le numéro de `VERSION` correspondra exactement au tag qui sera créé.
+1. saisir le numéro de version à préparer ; il doit être identique au contenu de `VERSION` ;
+2. éventuellement saisir la date de publication au format `AAAA-MM-JJ` ; si elle est laissée vide, la date UTC du jour est utilisée ;
+3. lancer le workflow.
+
+Le workflow vérifie le format SemVer, la concordance avec `VERSION`, l'existence d'une seule section `[Non publié]`, la présence de changements à publier et l'absence d'une section déjà créée pour cette version. Il déplace ensuite les entrées de `[Non publié]` sous une section datée `[X.Y.Z] - AAAA-MM-JJ`, laisse une nouvelle section `[Non publié]` vide en tête et ouvre une Pull Request intitulée selon Conventional Commits.
+
+Le workflow ne modifie pas directement `main`, ne change pas `VERSION` et ne crée aucun tag. La Pull Request doit être relue puis fusionnée avant la création du tag. Si aucune entrée n'est en attente ou si une vérification échoue, la préparation s'arrête sans créer de Pull Request.
 
 L'historique technique antérieur à l'adoption de ce versionnement reste conservé, mais n'est pas converti rétroactivement en versions officielles.
 
 ## Cycle d'une publication
 
-1. Regrouper les évolutions validées dans `main` jusqu'à obtenir un ensemble cohérent.
-2. Préparer le numéro SemVer dans `VERSION` et les notes correspondantes dans `CHANGELOG.md`, au moyen d'une Pull Request.
-3. Faire fusionner cette Pull Request dans `main`.
-4. Créer sur le commit retenu de `main` un tag Git annoté correspondant exactement à `VERSION`, avec le préfixe `v` (par exemple `v1.0.0`).
-5. Publier la GitHub Release associée à ce tag. Le workflow de publication construit le ZIP de déploiement et le joint à la Release.
+1. Regrouper les évolutions validées dans `main` jusqu'à obtenir un ensemble cohérent et mettre à jour `VERSION` avec le numéro SemVer retenu.
+2. Lancer **Prepare release changelog** depuis GitHub Actions pour préparer automatiquement la section de version et ouvrir la Pull Request.
+3. Relire puis faire fusionner cette Pull Request dans `main`. Le commit fusionné contient donc déjà le changelog final de la version.
+4. Créer sur ce commit de `main` un tag Git annoté correspondant exactement à `VERSION`, avec le préfixe `v` (par exemple `v1.0.0`).
+5. Le push du tag déclenche le workflow de publication : il vérifie la correspondance entre tag et `VERSION`, construit le ZIP de déploiement et le joint à la GitHub Release.
 
-La création du tag et la publication sont des opérations distinctes de la fusion d'une Pull Request. Elles ne sont pas effectuées automatiquement par une Pull Request.
+Le tag est ainsi posé sur un état du dépôt qui contient déjà le changelog définitif. Le workflow déclenché par le tag ne modifie pas le dépôt et ne déplace jamais le tag. La création du tag et la publication ne sont pas effectuées automatiquement par la Pull Request.
 
 ## ZIP de déploiement
 

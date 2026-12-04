@@ -1,0 +1,118 @@
+name: Prepare release changelog
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à préparer (doit correspondre au fichier VERSION)"
+        required: true
+        type: string
+      release_date:
+        description: "Date de publication (AAAA-MM-JJ, vide = date UTC du jour)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prepare-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-changelog:
+    name: Prepare changelog pull request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Move unpublished changes into the release section
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_DATE: ${{ inputs.release_date }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from datetime import date, datetime, timezone
+          from pathlib import Path
+          import os
+          import re
+
+          version = os.environ["RELEASE_VERSION"].strip()
+          if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", version):
+              raise SystemExit("La version demandée doit respecter SemVer MAJOR.MINOR.PATCH.")
+
+          current_version = Path("VERSION").read_text(encoding="utf-8").strip()
+          if version != current_version:
+              raise SystemExit(
+                  f"La version demandée ({version}) ne correspond pas à VERSION ({current_version})."
+              )
+
+          date_input = os.environ.get("RELEASE_DATE", "").strip()
+          if date_input:
+              try:
+                  release_date = date.fromisoformat(date_input).isoformat()
+              except ValueError:
+                  raise SystemExit("La date doit respecter le format AAAA-MM-JJ.")
+              if release_date != date_input:
+                  raise SystemExit("La date doit respecter strictement le format AAAA-MM-JJ.")
+          else:
+              release_date = datetime.now(timezone.utc).date().isoformat()
+
+          path = Path("CHANGELOG.md")
+          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+          unpublished = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == "## [Non publié]"]
+          if len(unpublished) != 1:
+              raise SystemExit("CHANGELOG.md doit contenir exactement une section « ## [Non publié] ».")
+
+          start = unpublished[0]
+          end = next(
+              (i for i in range(start + 1, len(lines)) if re.match(r"^##\s", lines[i])),
+              len(lines),
+          )
+          pending = "".join(lines[start + 1:end]).strip()
+          if not pending:
+              raise SystemExit("Aucun changement n'est présent dans la section [Non publié].")
+
+          if any(line.rstrip("\r\n").startswith(f"## [{version}]") for line in lines):
+              raise SystemExit(f"CHANGELOG.md contient déjà une section pour la version {version}.")
+
+          release_heading = f"## [{version}] - {release_date}"
+          after = "".join(lines[end:]).lstrip("\n")
+          updated = (
+              "".join(lines[:start])
+              + "## [Non publié]\n\n"
+              + release_heading
+              + "\n\n"
+              + pending
+              + "\n\n"
+              + after
+          )
+          path.write_text(updated, encoding="utf-8")
+          print(f"Section [Non publié] transférée vers [{version}] - {release_date}.")
+          PY
+
+      - name: Create or update release preparation pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/prepare-release-v${{ inputs.version }}
+          delete-branch: true
+          commit-message: "chore(release): préparer la version ${{ inputs.version }}"
+          title: "chore(release): préparer la version ${{ inputs.version }}"
+          body: |
+            ## Préparation de la release ${{ inputs.version }}
+
+            - Transfert automatique du contenu de [Non publié] vers la section [${{ inputs.version }}] datée.
+            - Conservation d'une section [Non publié] vide pour les évolutions suivantes.
+            - Le fichier VERSION est vérifié et doit déjà contenir ${{ inputs.version }}.
+
+            Après revue et fusion de cette PR, le tag annoté v${{ inputs.version }} pourra être créé sur le commit de main.
+
+            Cette PR ne crée ni tag ni GitHub Release.
+          add-paths: CHANGELOG.md
