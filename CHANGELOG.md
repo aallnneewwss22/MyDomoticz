@@ -1,5 +1,15 @@
 ## [Non publié]
 
+### Amélioré — Icônes personnalisées depuis la colonne E des classeurs IDX
+
+- La colonne E accepte désormais les noms Lucide sans guillemets et les noms de fichiers SVG personnalisés entre guillemets doubles, sans extension.
+- Les SVG sont chargés depuis `assets/icons/` et intégrés en ligne pour hériter de `currentColor` et respecter le thème actif.
+- Un fichier SVG absent ou invalide se comporte comme une cellule E vide et déclenche l'icône automatique de la carte.
+- La convention est appliquée aux cartes d'équipements, aux interrupteurs binaires et aux cartes caméra.
+- Création de la paire `maison-v116.html` / `maison-dashboard-v116.html`.
+
+## [Non publié]
+
 ### Ajouté — Icônes SVG personnalisées
 
 - Ajout des icônes `pompe-lucide.svg` et `sprinkler-lucide.svg` dans `dashboard/assets/icons/`.
