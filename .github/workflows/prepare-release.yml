@@ -17,7 +17,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: prepare-release-\${{ inputs.version }}
+  group: prepare-release-${{ inputs.version }}
   cancel-in-progress: false
 
 jobs:
@@ -32,8 +32,8 @@ jobs:
 
       - name: Move unpublished changes into the release section
         env:
-          RELEASE_VERSION: \${{ inputs.version }}
-          RELEASE_DATE: \${{ inputs.release_date }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_DATE: ${{ inputs.release_date }}
         shell: bash
         run: |
           set -euo pipefail
@@ -100,19 +100,19 @@ jobs:
       - name: Create or update release preparation pull request
         uses: peter-evans/create-pull-request@v7
         with:
-          token: \${{ secrets.GITHUB_TOKEN }}
-          branch: chore/prepare-release-v\${{ inputs.version }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/prepare-release-v${{ inputs.version }}
           delete-branch: true
-          commit-message: "chore(release): préparer la version \${{ inputs.version }}"
-          title: "chore(release): préparer la version \${{ inputs.version }}"
+          commit-message: "chore(release): préparer la version ${{ inputs.version }}"
+          title: "chore(release): préparer la version ${{ inputs.version }}"
           body: |
-            ## Préparation de la release \${{ inputs.version }}
+            ## Préparation de la release ${{ inputs.version }}
 
-            - Transfert automatique du contenu de [Non publié] vers la section [\${{ inputs.version }}] datée.
+            - Transfert automatique du contenu de [Non publié] vers la section [${{ inputs.version }}] datée.
             - Conservation d'une section [Non publié] vide pour les évolutions suivantes.
-            - Le fichier VERSION est vérifié et doit déjà contenir \${{ inputs.version }}.
+            - Le fichier VERSION est vérifié et doit déjà contenir ${{ inputs.version }}.
 
-            Après revue et fusion de cette PR, le tag annoté v\${{ inputs.version }} pourra être créé sur le commit de main.
+            Après revue et fusion de cette PR, le tag annoté v${{ inputs.version }} pourra être créé sur le commit de main.
 
             Cette PR ne crée ni tag ni GitHub Release.
           add-paths: CHANGELOG.md
