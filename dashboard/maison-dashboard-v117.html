@@ -1086,6 +1086,16 @@
         <div id="stacked-curves-overlay" class="page-body-overlay stacked-curves-overlay"
              aria-hidden="true" role="dialog" aria-label="Courbes empilées"></div>
 
+        <dialog id="stacked-curves-selection-dialog" aria-labelledby="stacked-curves-selection-title">
+            <div class="settings-form">
+                <h2 id="stacked-curves-selection-title">Sélection des courbes</h2>
+                <div id="stacked-curves-selection-content"></div>
+                <div class="dialog-actions">
+                    <button id="close-stacked-curves-selection" type="button">Fermer</button>
+                </div>
+            </div>
+        </dialog>
+
     </main>
 
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -3633,6 +3643,18 @@
                 title.textContent = "Courbes empilées";
                 const controls = document.createElement("div");
                 controls.className = "page-overlay-controls";
+                const selectionButton = document.createElement("button");
+                selectionButton.type = "button";
+                selectionButton.title = "Ouvrir la sélection des courbes";
+                selectionButton.setAttribute("aria-label", "Sélection des courbes");
+                const selectionIcon = document.createElement("i");
+                selectionIcon.setAttribute("data-lucide", "list-checks");
+                selectionIcon.setAttribute("aria-hidden", "true");
+                selectionButton.append(selectionIcon);
+                selectionButton.addEventListener("click", () => {
+                    const selectionDialog = $("stacked-curves-selection-dialog");
+                    if (!selectionDialog.open) selectionDialog.showModal();
+                });
                 const fullscreenButton = document.createElement("button");
                 fullscreenButton.type = "button";
                 fullscreenButton.textContent = "Plein écran";
@@ -3642,7 +3664,7 @@
                 closeButton.type = "button";
                 closeButton.textContent = "Fermer";
                 closeButton.addEventListener("click", () => closeStackedCurvesOverlay());
-                controls.append(fullscreenButton, closeButton);
+                controls.append(selectionButton, fullscreenButton, closeButton);
                 heading.append(title, controls);
 
                 const emptyArea = document.createElement("div");
@@ -3652,7 +3674,12 @@
                 stackedCurvesOverlay.replaceChildren(content);
                 stackedCurvesOverlay.classList.add("is-open");
                 stackedCurvesOverlay.setAttribute("aria-hidden", "false");
+                renderLucideIcons();
             }
+
+            $("close-stacked-curves-selection").addEventListener("click", () => {
+                $("stacked-curves-selection-dialog").close();
+            });
 
             function enterPageOverlayFullscreen() {
                 pageOverlayFullscreenActive = true;
