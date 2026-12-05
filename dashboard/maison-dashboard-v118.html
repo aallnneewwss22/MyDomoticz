@@ -3629,6 +3629,53 @@
                 }
             }
 
+            function populateStackedCurvesSelectionDialog() {
+                const container = $("stacked-curves-selection-content");
+                const equipmentGroups = [
+                    { key: "temp", title: "Températures" },
+                    { key: "counter", title: "Compteurs" }
+                ];
+                const fragment = document.createDocumentFragment();
+                let checkboxIndex = 0;
+
+                for (const group of equipmentGroups) {
+                    const equipment = state.equipmentIndex?.[group.key] || [];
+                    if (equipment.length === 0) continue;
+
+                    const section = document.createElement("section");
+                    section.className = "stacked-curves-selection-group";
+                    const heading = document.createElement("h3");
+                    heading.textContent = group.title;
+                    section.append(heading);
+
+                    for (const item of equipment) {
+                        const label = document.createElement("label");
+                        label.className = "stacked-curves-selection-item";
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.id = `stacked-curves-selection-${checkboxIndex++}`;
+                        checkbox.value = item.idx;
+                        checkbox.dataset.file = item.file;
+                        checkbox.dataset.row = String(item.row);
+                        checkbox.dataset.idx = item.idx;
+                        checkbox.dataset.type = item.type;
+                        label.htmlFor = checkbox.id;
+                        label.append(checkbox, document.createTextNode(item.longName || item.idx));
+                        section.append(label);
+                    }
+
+                    fragment.append(section);
+                }
+
+                if (checkboxIndex === 0) {
+                    const emptyMessage = document.createElement("p");
+                    emptyMessage.textContent = "Aucun équipement de type temp ou counter n'a été trouvé dans ce fichier IDX.";
+                    fragment.append(emptyMessage);
+                }
+
+                container.replaceChildren(fragment);
+            }
+
             function openStackedCurvesOverlay() {
                 const headerBottom = document.querySelector("main > header").getBoundingClientRect().bottom;
                 const overlayTop = headerBottom > 0 ? Math.ceil(headerBottom + 12) : 12;
@@ -3653,7 +3700,10 @@
                 selectionButton.append(selectionIcon);
                 selectionButton.addEventListener("click", () => {
                     const selectionDialog = $("stacked-curves-selection-dialog");
-                    if (!selectionDialog.open) selectionDialog.showModal();
+                    if (!selectionDialog.open) {
+                        populateStackedCurvesSelectionDialog();
+                        selectionDialog.showModal();
+                    }
                 });
                 const fullscreenButton = document.createElement("button");
                 fullscreenButton.type = "button";
