@@ -514,7 +514,8 @@
         .page-overlay-controls button[aria-pressed="true"] { background: var(--button-selected-bg); color: #fff; }
         .page-overlay-chart { flex: 1 1 auto; min-height: 220px; width: 100%; }
         .page-overlay-status { margin: 0; padding-left: 5px; color: var(--muted); font-size: .9rem; }
-        .page-body-overlay:fullscreen {
+        .page-body-overlay:fullscreen,
+        .stacked-curves-overlay:fullscreen {
             top: 0;
             right: 0;
             bottom: 0;
@@ -525,7 +526,8 @@
             border-radius: 0;
             z-index: 2147483647;
         }
-        .page-body-overlay.is-fullscreen-fallback {
+        .page-body-overlay.is-fullscreen-fallback,
+        .stacked-curves-overlay.is-fullscreen-fallback {
             position: fixed;
             inset: 0;
             width: 100vw;
@@ -809,6 +811,11 @@
                     </svg>
                     <span class="visually-hidden">Actualiser</span>
                 </button>
+                <button id="open-stacked-curves" class="toolbar-button" type="button"
+                        aria-label="Courbes empilées" title="Courbes empilées">
+                    <i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>
+                    <span class="visually-hidden">Courbes empilées</span>
+                </button>
                 <button id="open-settings" class="toolbar-button" type="button"
                         aria-label="Paramètres" title="Paramètres">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -1076,6 +1083,8 @@
             Aucun équipement à afficher.
         </div>
         <div id="page-body-overlay" class="page-body-overlay" aria-hidden="true"></div>
+        <div id="stacked-curves-overlay" class="page-body-overlay stacked-curves-overlay"
+             aria-hidden="true" role="dialog" aria-label="Courbes empilées"></div>
 
     </main>
 
@@ -3549,6 +3558,8 @@
             const themeSelect = $("theme-select");
             const actionsDialog = $("actions-dialog");
             const pageOverlay = $("page-body-overlay");
+            const stackedCurvesOverlay = $("stacked-curves-overlay");
+            let stackedCurvesFullscreenActive = false;
             let overlayChart = null;
             let overlayResizeObserver = null;
             let overlayRange = "day";
@@ -3575,6 +3586,74 @@
                 }
             }
 
+            function closeStackedCurvesOverlay(exitNativeFullscreen = true) {
+                const shouldExitNative = exitNativeFullscreen && document.fullscreenElement === stackedCurvesOverlay;
+                stackedCurvesFullscreenActive = false;
+                stackedCurvesOverlay.classList.remove("is-open", "is-fullscreen-fallback");
+                stackedCurvesOverlay.setAttribute("aria-hidden", "true");
+                if (shouldExitNative && typeof document.exitFullscreen === "function") {
+                    try {
+                        const exitRequest = document.exitFullscreen();
+                        if (exitRequest && typeof exitRequest.catch === "function") exitRequest.catch(() => {});
+                    } catch (error) {
+                        // La fenêtre est masquée même si le navigateur refuse la sortie native.
+                    }
+                }
+            }
+
+            function enterStackedCurvesFullscreen() {
+                stackedCurvesFullscreenActive = true;
+                if (typeof stackedCurvesOverlay.requestFullscreen === "function") {
+                    try {
+                        const request = stackedCurvesOverlay.requestFullscreen();
+                        if (request && typeof request.catch === "function") {
+                            request.catch(() => {
+                                if (stackedCurvesFullscreenActive) stackedCurvesOverlay.classList.add("is-fullscreen-fallback");
+                            });
+                        }
+                    } catch (error) {
+                        stackedCurvesOverlay.classList.add("is-fullscreen-fallback");
+                    }
+                } else {
+                    stackedCurvesOverlay.classList.add("is-fullscreen-fallback");
+                }
+            }
+
+            function openStackedCurvesOverlay() {
+                const headerBottom = document.querySelector("main > header").getBoundingClientRect().bottom;
+                const overlayTop = headerBottom > 0 ? Math.ceil(headerBottom + 12) : 12;
+                stackedCurvesOverlay.style.setProperty("--page-overlay-top", `${overlayTop}px`);
+
+                const content = document.createElement("div");
+                content.className = "page-overlay-content";
+                const heading = document.createElement("div");
+                heading.className = "page-overlay-heading";
+                const title = document.createElement("h2");
+                title.className = "page-overlay-title";
+                title.textContent = "Courbes empilées";
+                const controls = document.createElement("div");
+                controls.className = "page-overlay-controls";
+                const fullscreenButton = document.createElement("button");
+                fullscreenButton.type = "button";
+                fullscreenButton.textContent = "Plein écran";
+                fullscreenButton.title = "Afficher la fenêtre en plein écran";
+                fullscreenButton.addEventListener("click", enterStackedCurvesFullscreen);
+                const closeButton = document.createElement("button");
+                closeButton.type = "button";
+                closeButton.textContent = "Fermer";
+                closeButton.addEventListener("click", () => closeStackedCurvesOverlay());
+                controls.append(fullscreenButton, closeButton);
+                heading.append(title, controls);
+
+                const emptyArea = document.createElement("div");
+                emptyArea.className = "page-overlay-chart";
+                emptyArea.setAttribute("aria-label", "Zone réservée aux futures courbes empilées");
+                content.append(heading, emptyArea);
+                stackedCurvesOverlay.replaceChildren(content);
+                stackedCurvesOverlay.classList.add("is-open");
+                stackedCurvesOverlay.setAttribute("aria-hidden", "false");
+            }
+
             function enterPageOverlayFullscreen() {
                 pageOverlayFullscreenActive = true;
                 if (typeof pageOverlay.requestFullscreen === "function") {
@@ -3597,12 +3676,39 @@
                 if (!document.fullscreenElement && pageOverlayFullscreenActive) {
                     closePageOverlayView(false);
                 }
+                if (!document.fullscreenElement && stackedCurvesFullscreenActive) {
+                    closeStackedCurvesOverlay(false);
+                }
             });
             document.addEventListener("keydown", (event) => {
                 if (event.key === "Escape" && pageOverlay.classList.contains("is-fullscreen-fallback")) {
                     closePageOverlayView(false);
                 }
+                if (event.key === "Escape" && stackedCurvesOverlay.classList.contains("is-fullscreen-fallback")) {
+                    closeStackedCurvesOverlay(false);
+                }
             });
+            stackedCurvesOverlay.addEventListener("dblclick", () => closeStackedCurvesOverlay());
+            let stackedCurvesLastTapTime = 0;
+            let stackedCurvesLastTapX = 0;
+            let stackedCurvesLastTapY = 0;
+            stackedCurvesOverlay.addEventListener("touchend", (event) => {
+                if (event.changedTouches.length !== 1) return;
+                const touch = event.changedTouches[0];
+                const now = Date.now();
+                const closeEnough = Math.hypot(touch.clientX - stackedCurvesLastTapX, touch.clientY - stackedCurvesLastTapY) < 28;
+                if (now - stackedCurvesLastTapTime < 350 && closeEnough) {
+                    event.preventDefault();
+                    stackedCurvesLastTapTime = 0;
+                    stackedCurvesLastTapX = 0;
+                    stackedCurvesLastTapY = 0;
+                    closeStackedCurvesOverlay();
+                } else {
+                    stackedCurvesLastTapTime = now;
+                    stackedCurvesLastTapX = touch.clientX;
+                    stackedCurvesLastTapY = touch.clientY;
+                }
+            }, { passive: false });
 
             function closePageOverlayHistory() {
                 overlayRequestToken++;
@@ -3806,6 +3912,14 @@
             });
 
             $("refresh").addEventListener("click", () => refreshDevices());
+            $("open-stacked-curves").addEventListener("click", () => {
+                if (stackedCurvesOverlay.classList.contains("is-open")) {
+                    closeStackedCurvesOverlay();
+                } else {
+                    openStackedCurvesOverlay();
+                }
+            });
+            renderLucideIcons();
             $("page-select").addEventListener("change", (event) => {
                 initializeDashboard(event.target.value);
             });
