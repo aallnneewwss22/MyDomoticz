@@ -245,69 +245,6 @@
             background: #0008;
         }
 
-        /* Sélection des courbes : liste verticale avec de grandes zones tactiles. */
-        #stacked-curves-selection-dialog {
-            width: min(calc(100vw - 24px), 620px);
-            max-width: none;
-            max-height: calc(100vh - 24px);
-            max-height: calc(100dvh - 24px);
-            overflow: auto;
-            padding: 18px;
-        }
-        #stacked-curves-selection-content {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-        .stacked-curves-selection-group {
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            gap: 6px;
-        }
-        .stacked-curves-selection-group h3 {
-            margin: 0 0 4px;
-        }
-        .stacked-curves-selection-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-height: 48px;
-            padding: 8px 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            cursor: pointer;
-            line-height: 1.35;
-            overflow-wrap: anywhere;
-        }
-        .stacked-curves-selection-item input[type="checkbox"] {
-            width: 24px;
-            height: 24px;
-            min-width: 24px;
-            min-height: 24px;
-            margin: 0;
-            flex: 0 0 24px;
-            accent-color: var(--accent);
-            cursor: pointer;
-        }
-        @media (max-width: 520px) {
-            #stacked-curves-selection-dialog {
-                padding: 14px;
-            }
-            .stacked-curves-selection-item {
-                min-height: 54px;
-                gap: 14px;
-                padding: 10px;
-            }
-            .stacked-curves-selection-item input[type="checkbox"] {
-                width: 28px;
-                height: 28px;
-                min-width: 28px;
-                min-height: 28px;
-                flex-basis: 28px;
-            }
-        }
-
         /* La boîte des actions doit laisser la place aux trois colonnes de boutons. */
         #actions-dialog {
             width: fit-content;
