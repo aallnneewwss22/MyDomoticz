@@ -3788,7 +3788,7 @@
 
             async function fetchStackedCurveHistory(item, requestToken) {
                 const sensor = item.type === "counter" ? "counter" : "temp";
-                const cacheKey = `${sensor}:${item.idx}:day`;
+                const cacheKey = `stacked:${sensor}:${item.idx}:day`;
                 const cacheGeneration = state.historyCacheGeneration;
                 let points = state.historyCache.get(cacheKey);
                 if (!points) {
