@@ -3639,6 +3639,7 @@
             const stackedCurvesOverlay = $("stacked-curves-overlay");
             let stackedCurvesFullscreenActive = false;
             let stackedCurvesChart = null;
+            let stackedCurvesResizeObserver = null;
             let stackedCurvesRefreshTimer = null;
             let stackedCurvesRequestToken = 0;
             let stackedCurvesLocked = false;
@@ -3688,6 +3689,10 @@
                 stackedCurvesFullscreenActive = false;
                 stackedCurvesRequestToken++;
                 stopStackedCurvesAutoRefresh();
+                if (stackedCurvesResizeObserver) {
+                    stackedCurvesResizeObserver.disconnect();
+                    stackedCurvesResizeObserver = null;
+                }
                 if (stackedCurvesChart) {
                     stackedCurvesChart.dispose();
                     stackedCurvesChart = null;
@@ -3889,7 +3894,13 @@
                     status.textContent = "La bibliothèque graphique ECharts n'est pas disponible.";
                     return;
                 }
-                if (!stackedCurvesChart) stackedCurvesChart = echarts.init(chartNode);
+                if (!stackedCurvesChart) {
+                    stackedCurvesChart = echarts.init(chartNode);
+                    if (typeof ResizeObserver === "function") {
+                        stackedCurvesResizeObserver = new ResizeObserver(() => stackedCurvesChart?.resize());
+                        stackedCurvesResizeObserver.observe(chartNode);
+                    }
+                }
                 stackedCurvesChart.setOption({
                     animation: false,
                     color: colors,
@@ -3898,7 +3909,7 @@
                     grid: { left: 68, right: 72, top: 54, bottom: 42, containLabel: false },
                     xAxis: { type: "time", boundaryGap: false, axisLabel: { hideOverlap: true } },
                     yAxis: [
-                        { type: "value", name: "Temp.", nameLocation: "middle", nameGap: 48, scale: true, splitLine: { show: true, lineStyle: { color: "var(--border)", type: "dashed" } } },
+                        { type: "value", name: "Temp.", nameLocation: "middle", nameGap: 48, scale: true, splitLine: { show: true, lineStyle: { color: getComputedStyle(document.documentElement).getPropertyValue("--border").trim() || "#dce2ea", type: "dashed" } } },
                         { type: "value", name: "Counter", nameLocation: "middle", nameGap: 50, scale: true, splitLine: { show: false } }
                     ],
                     series
