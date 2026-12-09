@@ -4979,6 +4979,7 @@
                     const dataRows = rows.slice(1);
                     let ignoredRows = 0;
                     let consecutiveBlankRows = 0;
+                    let pendingBreakBeforeCommand = false;
                     const commands = [];
 
                     for (const row of dataRows) {
@@ -4986,9 +4987,12 @@
                             row.every(cell => cell === null || cell === undefined || String(cell).trim() === "");
                         if (isBlankRow) {
                             consecutiveBlankRows += 1;
+                            pendingBreakBeforeCommand = true;
                             continue;
                         }
 
+                        const blankRowsBeforeRow = consecutiveBlankRows;
+                        consecutiveBlankRows = 0;
                         const idx = String(row[0] ?? "").trim();
                         const label = String(row[1] ?? "").trim();
                         const tabValue = String(row[2] ?? "").trim();
@@ -5001,10 +5005,10 @@
                         }
                         commands.push({
                             idx, label, tab, type,
-                            breakBefore: consecutiveBlankRows > 0,
-                            spacerBefore: consecutiveBlankRows >= 2
+                            breakBefore: pendingBreakBeforeCommand,
+                            spacerBefore: blankRowsBeforeRow >= 2
                         });
-                        consecutiveBlankRows = 0;
+                        pendingBreakBeforeCommand = false;
                     }
 
                     climateRemoteCommands = commands;
