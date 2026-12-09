@@ -4876,7 +4876,7 @@
                 const type = String(button.dataset.type || "").trim().toLowerCase();
                 const label = button.querySelector(".climate-remote-command-label")?.textContent?.trim() || "Commande";
 
-                if (!idx) {
+                if (!idx || Number(idx) <= 0) {
                     $("climate-remote-status").textContent = `Échec de « ${label} » : IDX invalide.`;
                     return;
                 }
@@ -4967,7 +4967,7 @@
                             label.textContent = command.label;
                             content.append(label);
                             button.append(content);
-                            // L’IDX et le type sont conservés pour le raccordement ultérieur aux commandes Domoticz.
+                            // L’IDX et le type sont conservés pour exécuter la commande Domoticz au clic.
                             button.dataset.idx = command.idx;
                             button.dataset.type = command.type;
                             if (commandType === "temp" || commandType === "fan") {
@@ -5032,7 +5032,7 @@
                         const type = String(row[3] ?? "").trim().toLowerCase();
 
                         const tab = Number(tabValue);
-                        if (!idx || !label || !Number.isInteger(tab) || tab < 1 || tab > 3 ||
+                        if (!idx || Number(idx) <= 0 || !label || !Number.isInteger(tab) || tab < 1 || tab > 3 ||
                             (type !== "temp" && type !== "fan")) {
                             ignoredRows += 1;
                             continue;
@@ -5048,7 +5048,7 @@
                     climateRemoteCommands = commands;
                     renderClimateRemoteCommands();
                     status.textContent = commands.length
-                        ? commands.length + " commande(s) chargée(s)." + (ignoredRows ? " " + ignoredRows + " ligne(s) ignorée(s) car incomplète(s) ou avec un onglet invalide." : "")
+                        ? commands.length + " commande(s) chargée(s)." + (ignoredRows ? " " + ignoredRows + " ligne(s) ignorée(s) : IDX, libellé, type ou onglet invalide." : "")
                         : "Aucune commande exploitable trouvée dans TELECOMMANDE.xlsx.";
                     return commands;
                 })();
