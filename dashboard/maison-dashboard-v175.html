@@ -5456,7 +5456,8 @@
             $("close-actions").addEventListener("click", () => actionsDialog.close());
 
             $("open-settings").addEventListener("click", () => {
-                refreshInput.value = String(refreshIntervalSeconds);\n                $("card-press-scale").value = String(cardPressScale);
+                refreshInput.value = String(refreshIntervalSeconds);
+                $("card-press-scale").value = String(cardPressScale);
                 themeSelect.value = selectedTheme;
                 $("card-label-mode-long").checked = selectedCardLabelMode === "long";
                 $("card-label-mode-short").checked = selectedCardLabelMode === "short";
@@ -6004,7 +6005,8 @@
                 }
             });
 
-            refreshInput.addEventListener("input", () => refreshInput.setCustomValidity(""));\n            $("card-press-scale").addEventListener("input", event => event.target.setCustomValidity(""));
+            refreshInput.addEventListener("input", () => refreshInput.setCustomValidity(""));
+            $("card-press-scale").addEventListener("input", event => event.target.setCustomValidity(""));
 
             window.addEventListener("pagehide", () => {
                 document.querySelectorAll(".camera-card[data-camera-stream]").forEach(card => card.releaseCameraSessionOnExit?.());
