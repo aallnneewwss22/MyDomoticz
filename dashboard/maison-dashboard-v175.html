@@ -1710,7 +1710,9 @@
             const DEFAULT_REFRESH_SECONDS = 30;
             const MIN_REFRESH_SECONDS = 5;
             const MAX_REFRESH_SECONDS = 3600;
-            const REFRESH_STORAGE_KEY = "mydomoticz.refreshIntervalSeconds";\n            const CARD_PRESS_SCALE_STORAGE_KEY = "mydomoticz.cardPressScale";\n            const DEFAULT_CARD_PRESS_SCALE = 150;
+            const REFRESH_STORAGE_KEY = "mydomoticz.refreshIntervalSeconds";
+            const CARD_PRESS_SCALE_STORAGE_KEY = "mydomoticz.cardPressScale";
+            const DEFAULT_CARD_PRESS_SCALE = 150;
             const THEME_STORAGE_KEY = "mydomoticz.theme";
             const AVAILABLE_THEMES = ["auto", "classic", "dark", "nature", "midnight"];
             const PAGE_STORAGE_KEY = "mydomoticz.currentPage";
@@ -1733,7 +1735,9 @@
             const discoveredWorkbookBuffers = new Map();
             const HISTORY_RANGES = { day: "24 heures", week: "7 jours", month: "30 jours", year: "1 an" };
             const HISTORY_BUTTON_LABELS = { day: "24 H", week: "7 J", month: "30 J", year: "1 A" };
-            let refreshIntervalSeconds = loadRefreshInterval();\n            let cardPressScale = loadCardPressScale();\n            document.documentElement.style.setProperty("--press-card-scale", String(cardPressScale / 100));
+            let refreshIntervalSeconds = loadRefreshInterval();
+            let cardPressScale = loadCardPressScale();
+            document.documentElement.style.setProperty("--press-card-scale", String(cardPressScale / 100));
             let selectedTheme = loadTheme();
             let selectedCardLabelMode = loadCardLabelMode();
             let displayScale = loadDisplayScale();
@@ -1868,7 +1872,18 @@
                 return DEFAULT_REFRESH_SECONDS;
             }
 
-            function loadCardPressScale() {\n                try {\n                    const stored = localStorage.getItem(CARD_PRESS_SCALE_STORAGE_KEY);\n                    const saved = Number(stored);\n                    if (stored !== null && Number.isInteger(saved) && saved >= 100 && saved <= 250 && saved % 5 === 0) return saved;\n                } catch (error) {\n                    // Le coefficient par défaut reste disponible si le stockage local est inaccessible.\n                }\n                return DEFAULT_CARD_PRESS_SCALE;\n            }\n\n            function loadTheme() {
+            function loadCardPressScale() {
+                try {
+                    const stored = localStorage.getItem(CARD_PRESS_SCALE_STORAGE_KEY);
+                    const saved = Number(stored);
+                    if (stored !== null && Number.isInteger(saved) && saved >= 100 && saved <= 250 && saved % 5 === 0) return saved;
+                } catch (error) {
+                    // Le coefficient par défaut reste disponible si le stockage local est inaccessible.
+                }
+                return DEFAULT_CARD_PRESS_SCALE;
+            }
+
+            function loadTheme() {
                 try {
                     const saved = localStorage.getItem(THEME_STORAGE_KEY);
                     if (AVAILABLE_THEMES.includes(saved)) return saved;
@@ -5914,7 +5929,15 @@
                     return;
                 }
 
-                refreshInput.setCustomValidity("");\n                const cardPressScaleInput = $("card-press-scale");\n                const nextCardPressScale = Number(cardPressScaleInput.value);\n                if (!Number.isInteger(nextCardPressScale) || nextCardPressScale < 100 || nextCardPressScale > 250 || nextCardPressScale % 5 !== 0) {\n                    cardPressScaleInput.setCustomValidity("Saisis un coefficient entier compris entre 100 et 250 %, par pas de 5 %.");\n                    cardPressScaleInput.reportValidity();\n                    return;\n                }\n                cardPressScaleInput.setCustomValidity("");\n                cardPressScale = nextCardPressScale;\n                document.documentElement.style.setProperty("--press-card-scale", String(cardPressScale / 100));
+                refreshInput.setCustomValidity("");
+                const cardPressScaleInput = $("card-press-scale");
+                const nextCardPressScale = Number(cardPressScaleInput.value);
+                if (!Number.isInteger(nextCardPressScale) || nextCardPressScale < 100 || nextCardPressScale > 250 || nextCardPressScale % 5 !== 0) {
+                    cardPressScaleInput.setCustomValidity("Saisis un coefficient entier compris entre 100 et 250 %, par pas de 5 %.");
+                    cardPressScaleInput.reportValidity();
+                    return;
+                }
+                cardPressScaleInput.setCustomValidity("");
                 refreshIntervalSeconds = value;
                 selectedTheme = AVAILABLE_THEMES.includes(themeSelect.value)
                     ? themeSelect.value
@@ -5953,10 +5976,13 @@
                     return;
                 }
                 $("camera-control-url").setCustomValidity("");
+                cardPressScale = nextCardPressScale;
+                document.documentElement.style.setProperty("--press-card-scale", String(cardPressScale / 100));
                 applyTheme(selectedTheme);
                 savedPageNames = { ...draftPageNames };
                 try {
-                    localStorage.setItem(REFRESH_STORAGE_KEY, String(value));\n                    localStorage.setItem(CARD_PRESS_SCALE_STORAGE_KEY, String(cardPressScale));
+                    localStorage.setItem(REFRESH_STORAGE_KEY, String(value));
+                    localStorage.setItem(CARD_PRESS_SCALE_STORAGE_KEY, String(cardPressScale));
                     localStorage.setItem(THEME_STORAGE_KEY, selectedTheme);
                     localStorage.setItem(CARD_LABEL_MODE_STORAGE_KEY, selectedCardLabelMode);
                     localStorage.setItem(PAGE_NAMES_STORAGE_KEY, JSON.stringify(savedPageNames));
