@@ -35,6 +35,15 @@ class CameraSettingsBackupDashboardTests(unittest.TestCase):
         self.assertIn('Authorization: "Bearer " + token', helper)
         self.assertNotIn("recoverySessionToken", helper)
 
+    def test_general_settings_backup_includes_card_scale_and_page_name_associations(self):
+        html = DASHBOARD.read_text(encoding="utf-8")
+        start = html.index("function collectSettingsBackup()")
+        end = html.index("function validateSettingsBackup(data)", start)
+        collector = html[start:end]
+        self.assertIn('cardPressScale: $("card-press-scale").value', collector)
+        self.assertIn('pageNames: JSON.stringify(draftPageNames)', collector)
+        self.assertIn("cardPressScale: CARD_PRESS_SCALE_STORAGE_KEY", html)
+
     def test_versioned_launcher_targets_latest_dashboard(self):
         launcher = LAUNCHER.read_text(encoding="utf-8")
         self.assertIn(
