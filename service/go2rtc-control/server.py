@@ -518,9 +518,26 @@ def write_settings_backup(name: str, payload: object) -> None:
     if not isinstance(payload, dict) or payload.get("format") != "mydomoticz-settings" or payload.get("version") != 1:
         raise ValueError("Format de sauvegarde non reconnu.")
     settings = payload.get("settings")
-    allowed = {"refreshIntervalSeconds", "theme", "pageNames", "cameraControlUrl", "cameraControlToken", "ptzGainPc", "ptzSpeedPc", "ptzGainMobile", "ptzSpeedMobile"}
-    if not isinstance(settings, dict) or set(settings) != allowed or any(not isinstance(value, str) or len(value) > 4096 for value in settings.values()):
+    required = {"refreshIntervalSeconds", "theme", "pageNames", "cameraControlUrl", "cameraControlToken", "ptzGainPc", "ptzSpeedPc", "ptzGainMobile", "ptzSpeedMobile"}
+    optional = {"cardLabelMode", "cardPressScale"}
+    if (
+        not isinstance(settings, dict)
+        or not required.issubset(settings)
+        or not set(settings).issubset(required | optional)
+        or any(not isinstance(value, str) or len(value) > 4096 for value in settings.values())
+    ):
         raise ValueError("Contenu de sauvegarde invalide.")
+    settings = dict(settings)
+    settings.setdefault("cardLabelMode", "long")
+    settings.setdefault("cardPressScale", "150")
+    if settings["cardLabelMode"] not in {"long", "short"}:
+        raise ValueError("Mode de libellé invalide.")
+    try:
+        card_press_scale = int(settings["cardPressScale"])
+    except (TypeError, ValueError):
+        raise ValueError("Coefficient d’agrandissement invalide.")
+    if not 100 <= card_press_scale <= 250 or card_press_scale % 5:
+        raise ValueError("Coefficient d’agrandissement invalide.")
     try:
         refresh = int(settings["refreshIntervalSeconds"])
         page_names = json.loads(settings["pageNames"])
