@@ -93,6 +93,39 @@ class CameraSettingsBackupApiTests(unittest.TestCase):
         self.assertEqual(status, 201)
         self.assertEqual(result["camera_count"], 1)
 
+    def test_general_settings_backup_accepts_dashboard_fields_and_page_names(self):
+        page_names = json.dumps({"IDX1": "Rez-de-chaussée", "IDX2": "Étage"})
+        payload = {
+            "format": "mydomoticz-settings", "version": 1,
+            "settings": {
+                "refreshIntervalSeconds": "30", "cardPressScale": "175",
+                "theme": "dark", "cardLabelMode": "short", "pageNames": page_names,
+                "cameraControlUrl": "", "cameraControlToken": "",
+                "ptzGainPc": "0.5", "ptzSpeedPc": "0.5",
+                "ptzGainMobile": "0.5", "ptzSpeedMobile": "0.5",
+            },
+        }
+        status, _, result = self.request("/api/settings-backups/general.json", method="PUT", payload=payload)
+        self.assertEqual(status, 201, result)
+        status, _, saved = self.request("/api/settings-backups/general.json")
+        self.assertEqual(status, 200)
+        self.assertEqual(saved["settings"]["pageNames"], page_names)
+        self.assertEqual(saved["settings"]["cardPressScale"], "175")
+        self.assertEqual(saved["settings"]["cardLabelMode"], "short")
+
+    def test_general_settings_backup_accepts_legacy_payload_without_new_fields(self):
+        payload = {
+            "format": "mydomoticz-settings", "version": 1,
+            "settings": {
+                "refreshIntervalSeconds": "30", "theme": "dark", "pageNames": "{}",
+                "cameraControlUrl": "", "cameraControlToken": "",
+                "ptzGainPc": "0.5", "ptzSpeedPc": "0.5",
+                "ptzGainMobile": "0.5", "ptzSpeedMobile": "0.5",
+            },
+        }
+        status, _, result = self.request("/api/settings-backups/legacy.json", method="PUT", payload=payload)
+        self.assertEqual(status, 201, result)
+
     def test_backup_list_and_metadata_never_return_camera_secrets(self):
         self.create_backup()
         status, _, listing = self.request("/api/camera-settings-backups")
